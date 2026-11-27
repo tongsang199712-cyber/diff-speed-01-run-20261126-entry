@@ -1,0 +1,3 @@
+make.fun 赏金 diff-speed-01-run-20261126：为 make.fun 的 diff-speed-01-run-20261126 写一个与 makefun-diff 1.0.0 输出完全一致但速度更快的替代实现 solve.js + main.ts，按 kit 的 harness 契约从 /input/cases.json 读用例、写 /output/answers.json。
+
+要求：solve.js 导出 run(input)，input 为 { old, new } 两个文本，返回 makefun-diff 1.0.0 的 diffPatch 补丁字符串，与官方实现逐字节一致——行按每个 "\n" 之后切分，先剥公共前缀与公共后缀，中间部分走 Myers 贪心搜索（删除与插入到达同一点时优先删除），补丁按每个变更段上下各 3 行上下文生成 hunk、相距不超过 6 行保留行的变更段合并为一个 hunk。main.ts 沿用 kit 的驱动契约：读 /input/cases.json（{id, input} 数组），逐个用例单独调用 run()，按用例顺序把答案写成 JSON 数组到 /output/answers.json（容器外用 MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR 指定目录）。实现要点：把中间部分的每一行内化为小整数再比较、Myers 搜索的每对角线最远到达点存放在 Int32Array 扁平行里（每编辑距离一行）以便回溯赢家路径、补丁用普通循环拼装；不跨用例缓存任何东西，每个 run() 调用都从头处理自己的输入。
